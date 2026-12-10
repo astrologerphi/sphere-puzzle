@@ -17,6 +17,9 @@ export class PuzzleStore {
     readonly pieces: Piece[] = [];
     /** Ids of the selected pieces; several selected pieces move together as one shape. */
     readonly selectedIds = new Set<number>();
+    showStars = true;
+    showLines = true;
+    showFill = true;
     showCenterRays = false;
 
     subscribe(listener: Listener): () => void {
@@ -87,7 +90,26 @@ export class PuzzleStore {
         this.emit();
     }
 
+    setShowStars(show: boolean): void {
+        if (this.showStars === show) return;
+        this.showStars = show;
+        this.emit();
+    }
+
+    setShowLines(show: boolean): void {
+        if (this.showLines === show) return;
+        this.showLines = show;
+        this.emit();
+    }
+
+    setShowFill(show: boolean): void {
+        if (this.showFill === show) return;
+        this.showFill = show;
+        this.emit();
+    }
+
     setShowCenterRays(show: boolean): void {
+        if (this.showCenterRays === show) return;
         this.showCenterRays = show;
         this.emit();
     }

@@ -34,6 +34,9 @@ export class ShapeEditor {
     private readonly nameInput = byId<HTMLInputElement>('shape-name-input');
     private readonly jsonInput = byId<HTMLTextAreaElement>('shape-json-input');
     private readonly error = byId<HTMLElement>('add-error');
+    private readonly starToggle = byId<HTMLInputElement>('star-toggle');
+    private readonly lineToggle = byId<HTMLInputElement>('line-toggle');
+    private readonly fillToggle = byId<HTMLInputElement>('fill-toggle');
     private readonly rayToggle = byId<HTMLInputElement>('center-ray-toggle');
     private readonly cards = new Map<number, HTMLLIElement>();
 
@@ -59,6 +62,9 @@ export class ShapeEditor {
                 this.submit();
             }
         });
+        this.starToggle.addEventListener('change', () => this.store.setShowStars(this.starToggle.checked));
+        this.lineToggle.addEventListener('change', () => this.store.setShowLines(this.lineToggle.checked));
+        this.fillToggle.addEventListener('change', () => this.store.setShowFill(this.fillToggle.checked));
         this.rayToggle.addEventListener('change', () => this.store.setShowCenterRays(this.rayToggle.checked));
 
         store.subscribe(kind => this.onChange(kind));
@@ -101,6 +107,9 @@ export class ShapeEditor {
 
         this.count.textContent = String(pieces.length);
         this.emptyState.hidden = pieces.length > 0;
+        this.starToggle.checked = this.store.showStars;
+        this.lineToggle.checked = this.store.showLines;
+        this.fillToggle.checked = this.store.showFill;
         this.rayToggle.checked = this.store.showCenterRays;
         this.refreshMeta();
     }

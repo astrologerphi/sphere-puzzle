@@ -687,21 +687,45 @@ textarea {
 
 .panel-footer {
     display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 20px 16px;
+    border-top: 1px solid var(--line);
+    background: rgba(4, 6, 12, 0.5);
+}
+
+.panel-footer__header {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 20px 18px;
-    border-top: 1px solid var(--line);
-    background: rgba(4, 6, 12, 0.5);
+}
+
+.panel-footer__title {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.visibility-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
 }
 
 .switch {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     color: var(--text-dim);
     font-size: 12.5px;
     cursor: pointer;
+}
+
+.switch__label {
+    white-space: nowrap;
 }
 
 .switch__input {

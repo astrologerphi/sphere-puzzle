@@ -26,6 +26,8 @@ const mixColor = (a: RGBA, b: RGBA, t: number): RGBA => [
 
 export interface SceneOptions {
     selectedIds: ReadonlySet<number>;
+    showStars: boolean;
+    showLines: boolean;
     showCenterRays: boolean;
     loopHours: number;
     seconds: number;
@@ -69,38 +71,42 @@ export function buildScene(
     for (const piece of pieces) {
         const selected = o.selectedIds.has(piece.id);
         const radius = piece.r * LINE_LIFT;
-        const world = piece.path.map(p => piece.toWorld(p, radius));
-        // one continuous curve per outline; selected pieces are just brighter
-        const shade = selected ? 1 : 0.68;
-        curves.pushLoop(world, px(2), i => {
-            const c = piece.pathDay[i] ? DAY : NIGHT;
-            return [c[0] * shade, c[1] * shade, c[2] * shade, 1];
-        });
+        if (o.showLines) {
+            const world = piece.path.map(p => piece.toWorld(p, radius));
+            // one continuous curve per outline; selected pieces are just brighter
+            const shade = selected ? 1 : 0.68;
+            curves.pushLoop(world, px(2), i => {
+                const c = piece.pathDay[i] ? DAY : NIGHT;
+                return [c[0] * shade, c[1] * shade, c[2] * shade, 1];
+            });
+        }
 
-        // the star and its fading trail
-        for (let k = TRAIL_SAMPLES; k >= 1; k--) {
-            const sample = piece.starAt(o.loopHours - k * TRAIL_HOURS);
-            const fade = 1 - k / (TRAIL_SAMPLES + 1);
-            const tint = mixColor(sample.day ? DAY : NIGHT, STAR, fade * 0.8);
+        if (o.showStars) {
+            // the star and its fading trail
+            for (let k = TRAIL_SAMPLES; k >= 1; k--) {
+                const sample = piece.starAt(o.loopHours - k * TRAIL_HOURS);
+                const fade = 1 - k / (TRAIL_SAMPLES + 1);
+                const tint = mixColor(sample.day ? DAY : NIGHT, STAR, fade * 0.8);
+                sprites.push(
+                    piece.toWorld(sample.dir, radius),
+                    px(3 + 7 * fade),
+                    withAlpha(tint, fade * fade),
+                    SpriteKind.Dot,
+                    0,
+                    0.9
+                );
+            }
+            const star = piece.starAt(o.loopHours);
+            const twinkle = 1 + 0.15 * Math.sin(o.seconds * 9 + piece.id);
             sprites.push(
-                piece.toWorld(sample.dir, radius),
-                px(3 + 7 * fade),
-                withAlpha(tint, fade * fade),
-                SpriteKind.Dot,
-                0,
-                0.9
+                piece.toWorld(star.dir, radius),
+                px(selected ? 30 : 24) * twinkle,
+                STAR,
+                SpriteKind.Star,
+                o.seconds * 0.8 + piece.id,
+                1.25
             );
         }
-        const star = piece.starAt(o.loopHours);
-        const twinkle = 1 + 0.15 * Math.sin(o.seconds * 9 + piece.id);
-        sprites.push(
-            piece.toWorld(star.dir, radius),
-            px(selected ? 30 : 24) * twinkle,
-            STAR,
-            SpriteKind.Star,
-            o.seconds * 0.8 + piece.id,
-            1.25
-        );
 
         if (o.showCenterRays) {
             const surface = piece.toWorld(piece.center, radius);

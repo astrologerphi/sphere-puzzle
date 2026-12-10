@@ -40,6 +40,7 @@ export interface FrameState {
     camera: OrbitCamera;
     pieces: readonly Piece[];
     selectedIds: ReadonlySet<number>;
+    showFill: boolean;
     lines: LineBatch;
     curves: CurveBatch;
     sprites: SpriteBatch;
@@ -420,16 +421,18 @@ export class Renderer {
         c.set([...frame.light, 0], 56);
         queue.writeBuffer(this.cameraBuffer, 0, c);
 
-        for (const piece of frame.pieces) {
-            const res = this.pieceResources.get(piece.id);
-            if (!res) continue;
-            const u = this.pieceData;
-            u.set(mat4.fromQuatScale(piece.orientation, piece.r * FILL_LIFT), 0);
-            u.set([...piece.center, piece.path.length], 16);
-            u.set([...piece.basisU, frame.selectedIds.has(piece.id) ? 1 : 0], 20);
-            u.set([...piece.basisV, 0], 24);
-            u.set([piece.r, 0, 0, 0], 28);
-            queue.writeBuffer(res.uniform, 0, u);
+        if (frame.showFill) {
+            for (const piece of frame.pieces) {
+                const res = this.pieceResources.get(piece.id);
+                if (!res) continue;
+                const u = this.pieceData;
+                u.set(mat4.fromQuatScale(piece.orientation, piece.r * FILL_LIFT), 0);
+                u.set([...piece.center, piece.path.length], 16);
+                u.set([...piece.basisU, frame.selectedIds.has(piece.id) ? 1 : 0], 20);
+                u.set([...piece.basisV, 0], 24);
+                u.set([piece.r, 0, 0, 0], 28);
+                queue.writeBuffer(res.uniform, 0, u);
+            }
         }
 
         this.lineBuffer = this.uploadInstances(frame.lines, this.lineBuffer, 'lines');
@@ -483,16 +486,18 @@ export class Renderer {
         pass.setBindGroup(1, this.backdropBindGroup!);
         pass.draw(3);
 
-        for (const edge of [false, true]) {
-            pass.setPipeline(edge ? this.pipelines.pieceEdge : this.pipelines.pieceInside);
-            for (const piece of frame.pieces) {
-                const res = this.pieceResources.get(piece.id);
-                const count = edge ? res?.edgeCount : res?.insideCount;
-                if (!res || !count) continue;
-                pass.setBindGroup(1, res.bindGroup);
-                pass.setVertexBuffer(0, res.vertices);
-                pass.setIndexBuffer(res.indices, 'uint32');
-                pass.drawIndexed(count, 1, edge ? res.insideCount : 0);
+        if (frame.showFill) {
+            for (const edge of [false, true]) {
+                pass.setPipeline(edge ? this.pipelines.pieceEdge : this.pipelines.pieceInside);
+                for (const piece of frame.pieces) {
+                    const res = this.pieceResources.get(piece.id);
+                    const count = edge ? res?.edgeCount : res?.insideCount;
+                    if (!res || !count) continue;
+                    pass.setBindGroup(1, res.bindGroup);
+                    pass.setVertexBuffer(0, res.vertices);
+                    pass.setIndexBuffer(res.indices, 'uint32');
+                    pass.drawIndexed(count, 1, edge ? res.insideCount : 0);
+                }
             }
         }
 

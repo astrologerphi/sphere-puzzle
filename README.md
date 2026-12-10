@@ -21,7 +21,7 @@ The left panel loads the default shapes from `src/puzzle/shapes.ts`. Click **Add
 
 ## Saving
 
-The puzzle is saved to `localStorage` (key `sphere-puzzle:v1`) whenever it changes. Saved state includes the shapes, their placement and radial distance, the center-ray toggle and the camera view. The default shapes are loaded only when nothing valid is saved. To start over, clear the site data.
+The puzzle is saved to `localStorage` (key `sphere-puzzle:v1`) whenever it changes. Saved state includes the shapes, their placement and radial distance, the visibility toggles (star, line, fill color, and center rays), and the camera view. The default shapes are loaded only when nothing valid is saved. To start over, clear the site data.
 
 ## Controls
 

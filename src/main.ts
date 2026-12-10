@@ -146,6 +146,8 @@ async function main(): Promise<void> {
 
         buildScene(store.pieces, lines, curves, sprites, {
             selectedIds: store.selectedIds,
+            showStars: store.showStars,
+            showLines: store.showLines,
             showCenterRays: store.showCenterRays,
             loopHours,
             seconds,
@@ -155,6 +157,7 @@ async function main(): Promise<void> {
             camera,
             pieces: store.pieces,
             selectedIds: store.selectedIds,
+            showFill: store.showFill,
             lines,
             curves,
             sprites,

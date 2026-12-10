@@ -19,6 +19,9 @@ interface SavedPiece {
 interface SavedState {
     version: number;
     pieces: SavedPiece[];
+    showStars?: boolean;
+    showLines?: boolean;
+    showFill?: boolean;
     showCenterRays: boolean;
     camera?: CameraView;
 }
@@ -61,6 +64,9 @@ export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void 
             if (!orientation.every(isFiniteNumber) || !isFiniteNumber(r)) continue;
             store.add(entry.name, result.shape, { orientation: orientation as Quat, r });
         }
+        if (typeof saved.showStars === 'boolean') store.setShowStars(saved.showStars);
+        if (typeof saved.showLines === 'boolean') store.setShowLines(saved.showLines);
+        if (typeof saved.showFill === 'boolean') store.setShowFill(saved.showFill);
         if (saved.showCenterRays === true) store.setShowCenterRays(true);
         const view = parseCamera(saved.camera);
         if (view) camera.restoreView(view);
@@ -79,6 +85,9 @@ export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void 
                 orientation: piece.targetOrientation,
                 r: piece.targetR,
             })),
+            showStars: store.showStars,
+            showLines: store.showLines,
+            showFill: store.showFill,
             showCenterRays: store.showCenterRays,
             camera: camera.viewState,
         };
