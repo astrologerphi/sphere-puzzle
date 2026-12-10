@@ -44,6 +44,10 @@ export class ShapeEditor {
         private readonly store: PuzzleStore,
         private readonly notify: Notify
     ) {
+        byId('reset-shapes-btn').addEventListener('click', () => {
+            this.store.reset();
+            this.notify('Reset shapes to initial state');
+        });
         byId('add-shape-btn').addEventListener('click', () => this.openDialog());
         byId('add-cancel-btn').addEventListener('click', () => this.dialog.close());
         byId('insert-example-btn').addEventListener('click', () => {

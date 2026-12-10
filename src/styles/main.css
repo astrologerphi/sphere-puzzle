@@ -189,8 +189,15 @@ textarea {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 10px 24px 14px;
     border-bottom: 1px solid var(--line);
+}
+
+.panel-toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .panel-toolbar__title {

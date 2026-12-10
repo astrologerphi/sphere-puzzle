@@ -1,6 +1,6 @@
 import { DEG, clamp, quat, vec3, type Quat, type Vec3 } from '../core/math.js';
 import { Piece, groupCenter } from './piece.js';
-import type { Shape } from './shapes.js';
+import { DEFAULT_SHAPES, type Shape } from './shapes.js';
 import { MAX_R, MIN_R } from './validate.js';
 
 /** 'structure': pieces added/removed, selection or options changed. 'transform': a piece moved. */
@@ -69,6 +69,16 @@ export class PuzzleStore {
         }
         for (const id of doomed) this.selectedIds.delete(id);
         if (this.pieces.length !== before) this.emit();
+    }
+
+    /** Replace all pieces with the given shapes at their initial orientation and radius, clearing selection. */
+    reset(shapes: Record<string, Shape> = DEFAULT_SHAPES): void {
+        this.pieces.length = 0;
+        this.selectedIds.clear();
+        for (const [name, shape] of Object.entries(shapes)) {
+            this.pieces.push(new Piece(this.nextId++, this.uniqueName(name), shape));
+        }
+        this.emit();
     }
 
     /** Select only this piece, or clear the selection with null. */

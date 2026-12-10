@@ -71,9 +71,7 @@ export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void 
         const view = parseCamera(saved.camera);
         if (view) camera.restoreView(view);
     }
-    if (!restored) {
-        for (const [name, shape] of Object.entries(DEFAULT_SHAPES)) store.add(name, shape);
-    }
+    if (!restored) store.reset(DEFAULT_SHAPES);
 
     let lastWritten = '';
     const save = () => {
