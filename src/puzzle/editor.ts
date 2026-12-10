@@ -162,12 +162,6 @@ export class ShapeEditor {
                 choose(event);
             }
         });
-        const remove = card.querySelector<HTMLButtonElement>('.shape-card__remove')!;
-        remove.setAttribute('aria-label', `Remove ${piece.name}`);
-        remove.addEventListener('click', event => {
-            event.stopPropagation();
-            this.remove([piece]);
-        });
         return card;
     }
 
