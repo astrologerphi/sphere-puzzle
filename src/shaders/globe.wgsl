@@ -78,8 +78,9 @@ fn intersectUnitSphere(origin: vec3f, dir: vec3f) -> Hit {
 // Far inner wall, drawn over the background into the cached backdrop texture.
 @fragment
 fn fs_back(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
-    let origin = cam.eye.xyz;
-    let dir = worldRay(fragToNdc(fragCoord.xy));
+    let ray = pixelRay(fragToNdc(fragCoord.xy));
+    let origin = ray.origin;
+    let dir = ray.dir;
     let h = intersectUnitSphere(origin, dir);
     let p = normalize(origin + dir * h.tFar);
     let grid = sphereGrid(p, 1.4 * cam.viewport.z);
@@ -107,8 +108,9 @@ fn fs_back(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
 // Copies the cached backdrop into the frame and restores the inner wall's depth analytically.
 @fragment
 fn fs_backdrop(@builtin(position) fragCoord: vec4f) -> FsOut {
-    let origin = cam.eye.xyz;
-    let dir = worldRay(fragToNdc(fragCoord.xy));
+    let ray = pixelRay(fragToNdc(fragCoord.xy));
+    let origin = ray.origin;
+    let dir = ray.dir;
     let h = intersectUnitSphere(origin, dir);
 
     var out: FsOut;
@@ -119,8 +121,9 @@ fn fs_backdrop(@builtin(position) fragCoord: vec4f) -> FsOut {
 
 @fragment
 fn fs_front(@builtin(position) fragCoord: vec4f) -> FsOut {
-    let origin = cam.eye.xyz;
-    let dir = worldRay(fragToNdc(fragCoord.xy));
+    let ray = pixelRay(fragToNdc(fragCoord.xy));
+    let origin = ray.origin;
+    let dir = ray.dir;
     let h = intersectUnitSphere(origin, dir);
     let p = normalize(origin + dir * max(h.tNear, 0.0));
     let grid = sphereGrid(p, 1.1 * cam.viewport.z);

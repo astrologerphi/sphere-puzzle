@@ -5,10 +5,13 @@ export const MAX_DISTANCE = 14;
 const MAX_PITCH = 88 * DEG;
 const ROTATE_SPEED = 0.0065;
 
+export type ProjectionMode = 'perspective' | 'orthographic';
+
 export interface CameraView {
     yaw: number;
     pitch: number;
     distance: number;
+    projection?: ProjectionMode;
 }
 
 /** Orbit camera around the origin with smoothing and drag inertia. */
@@ -25,6 +28,7 @@ export class OrbitCamera {
     private velocityYaw = 0;
     private velocityPitch = 0;
     private dragging = false;
+    private mode: ProjectionMode = 'perspective';
 
     eye: Vec3 = [0, 0, 1];
     view: Mat4 = new Float32Array(16);
@@ -62,9 +66,19 @@ export class OrbitCamera {
         this.targetDistance = clamp(this.targetDistance * Math.exp(deltaY * 0.0012), MIN_DISTANCE, MAX_DISTANCE);
     }
 
-    /** Target yaw / pitch / distance, for persisting the view. */
+    get projectionMode(): ProjectionMode {
+        return this.mode;
+    }
+
+    setProjectionMode(mode: ProjectionMode): void {
+        if (this.mode === mode) return;
+        this.mode = mode;
+        this.updateMatrices();
+    }
+
+    /** Target yaw / pitch / distance and projection mode, for persisting the view. */
     get viewState(): CameraView {
-        return { yaw: this.targetYaw, pitch: this.targetPitch, distance: this.targetDistance };
+        return { yaw: this.targetYaw, pitch: this.targetPitch, distance: this.targetDistance, projection: this.mode };
     }
 
     /** Jump straight to a saved view. */
@@ -72,6 +86,9 @@ export class OrbitCamera {
         this.yaw = this.targetYaw = view.yaw;
         this.pitch = this.targetPitch = clamp(view.pitch, -MAX_PITCH, MAX_PITCH);
         this.distance = this.targetDistance = clamp(view.distance, MIN_DISTANCE, MAX_DISTANCE);
+        if (view.projection === 'perspective' || view.projection === 'orthographic') {
+            this.mode = view.projection;
+        }
         this.velocityYaw = this.velocityPitch = 0;
         this.update(0);
     }
@@ -108,7 +125,17 @@ export class OrbitCamera {
             this.distance * cp * Math.cos(this.yaw),
         ];
         this.view = mat4.lookAt(this.eye, [0, 0, 0], [0, 1, 0]);
-        this.projection = mat4.perspective(this.fovY, this.aspect, 0.05, 100);
+        this.updateMatrices();
+    }
+
+    private updateMatrices(): void {
+        if (this.mode === 'orthographic') {
+            const halfHeight = this.distance * Math.tan(this.fovY / 2);
+            const halfWidth = halfHeight * this.aspect;
+            this.projection = mat4.ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, 0.05, 100);
+        } else {
+            this.projection = mat4.perspective(this.fovY, this.aspect, 0.05, 100);
+        }
         this.viewProjection = mat4.multiply(this.projection, this.view);
         this.inverseViewProjection = mat4.invert(this.viewProjection);
     }

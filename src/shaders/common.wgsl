@@ -10,6 +10,8 @@ struct Camera {
     viewport: vec4f,
     // xyz: world-space key light direction (towards light)
     light: vec4f,
+    // x: tan(fovY / 2) for sky rays, y: 1.0 when orthographic (0.0 when perspective)
+    projection: vec4f,
 };
 
 @group(0) @binding(0) var<uniform> cam: Camera;
@@ -23,11 +25,31 @@ fn fullscreenPosition(index: u32) -> vec4f {
     return vec4f(uv * 2.0 - 1.0, 0.0, 1.0);
 }
 
-// World-space ray direction for a point in normalized device coordinates.
-fn worldRay(ndc: vec2f) -> vec3f {
+struct Ray {
+    origin: vec3f,
+    dir: vec3f,
+};
+
+// World-space ray through a point in normalized device coordinates (perspective or orthographic).
+fn pixelRay(ndc: vec2f) -> Ray {
     let nearH = cam.invViewProj * vec4f(ndc, 0.0, 1.0);
     let farH = cam.invViewProj * vec4f(ndc, 1.0, 1.0);
-    return normalize(farH.xyz / farH.w - nearH.xyz / nearH.w);
+    let origin = nearH.xyz / nearH.w;
+    let far = farH.xyz / farH.w;
+    return Ray(origin, normalize(far - origin));
+}
+
+// World-space direction on the infinite sky dome, using camera orientation and reference FOV
+// so the starfield and nebula stay intact in orthographic projection.
+fn skyRay(ndc: vec2f) -> vec3f {
+    let tanHalf = cam.projection.x;
+    let aspect = cam.viewport.x / max(cam.viewport.y, 1.0);
+    let viewDir = normalize(vec3f(ndc.x * aspect * tanHalf, ndc.y * tanHalf, -1.0));
+    return normalize(vec3f(
+        dot(cam.view[0].xyz, viewDir),
+        dot(cam.view[1].xyz, viewDir),
+        dot(cam.view[2].xyz, viewDir)
+    ));
 }
 
 fn fragToNdc(fragCoord: vec2f) -> vec2f {

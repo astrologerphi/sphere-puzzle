@@ -419,6 +419,7 @@ export class Renderer {
         c.set([...camera.eye, frame.seconds], 48);
         c.set([this.canvas.width, this.canvas.height, window.devicePixelRatio || 1, frame.loopHours], 52);
         c.set([...frame.light, 0], 56);
+        c.set([Math.tan(camera.fovY / 2), camera.projectionMode === 'orthographic' ? 1 : 0, 0, 0], 60);
         queue.writeBuffer(this.cameraBuffer, 0, c);
 
         if (frame.showFill) {

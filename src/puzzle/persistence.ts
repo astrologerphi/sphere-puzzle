@@ -1,5 +1,5 @@
 import type { Quat } from '../core/math.js';
-import type { CameraView, OrbitCamera } from '../render/camera.js';
+import type { CameraView, OrbitCamera, ProjectionMode } from '../render/camera.js';
 import { DEFAULT_SHAPES } from './shapes.js';
 import type { PuzzleStore } from './store.js';
 import { parseShapeJson } from './validate.js';
@@ -41,8 +41,11 @@ function readStorage(): unknown {
 
 function parseCamera(value: unknown): CameraView | null {
     if (!isRecord(value)) return null;
-    const { yaw, pitch, distance } = value;
-    return isFiniteNumber(yaw) && isFiniteNumber(pitch) && isFiniteNumber(distance) ? { yaw, pitch, distance } : null;
+    const { yaw, pitch, distance, projection } = value;
+    if (!isFiniteNumber(yaw) || !isFiniteNumber(pitch) || !isFiniteNumber(distance)) return null;
+    const mode: ProjectionMode | undefined =
+        projection === 'perspective' || projection === 'orthographic' ? projection : undefined;
+    return mode ? { yaw, pitch, distance, projection: mode } : { yaw, pitch, distance };
 }
 
 /**

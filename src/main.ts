@@ -85,6 +85,27 @@ function createClock(): (hours: number) => void {
     };
 }
 
+function bindProjectionControls(camera: OrbitCamera): void {
+    const perspectiveBtn = byId<HTMLButtonElement>('projection-perspective-btn');
+    const orthographicBtn = byId<HTMLButtonElement>('projection-orthographic-btn');
+    const sync = () => {
+        const isOrtho = camera.projectionMode === 'orthographic';
+        perspectiveBtn.classList.toggle('is-active', !isOrtho);
+        perspectiveBtn.setAttribute('aria-pressed', String(!isOrtho));
+        orthographicBtn.classList.toggle('is-active', isOrtho);
+        orthographicBtn.setAttribute('aria-pressed', String(isOrtho));
+    };
+    perspectiveBtn.addEventListener('click', () => {
+        camera.setProjectionMode('perspective');
+        sync();
+    });
+    orthographicBtn.addEventListener('click', () => {
+        camera.setProjectionMode('orthographic');
+        sync();
+    });
+    sync();
+}
+
 async function main(): Promise<void> {
     const store = new PuzzleStore();
     const camera = new OrbitCamera();
@@ -95,6 +116,7 @@ async function main(): Promise<void> {
     const canvas = byId<HTMLCanvasElement>('scene-canvas');
     const input = new InputController(canvas, camera, store, editor);
     bindHud(store);
+    bindProjectionControls(camera);
     const updateClock = createClock();
     byId('reset-view-btn').addEventListener('click', () => camera.reset());
 

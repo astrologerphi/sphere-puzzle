@@ -125,6 +125,17 @@ export const mat4 = {
         m[14] = (far * near) / (near - far);
         return m;
     },
+    ortho: (left: number, right: number, bottom: number, top: number, near: number, far: number): Mat4 => {
+        const m = new Float32Array(16);
+        m[0] = 2 / (right - left);
+        m[5] = 2 / (top - bottom);
+        m[10] = 1 / (near - far);
+        m[12] = -(right + left) / (right - left);
+        m[13] = -(top + bottom) / (top - bottom);
+        m[14] = near / (near - far);
+        m[15] = 1;
+        return m;
+    },
     lookAt: (eye: Vec3, target: Vec3, up: Vec3): Mat4 => {
         const z = vec3.normalize(vec3.sub(eye, target));
         const x = vec3.normalize(vec3.cross(up, z));

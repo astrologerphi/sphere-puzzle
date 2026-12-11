@@ -60,31 +60,66 @@
                 </div>
 
                 <footer class="panel-footer">
-                    <div class="panel-footer__header">
-                        <span class="panel-footer__title">Visibility</span>
-                        <button class="btn btn--ghost btn--small" id="reset-view-btn" type="button">Reset view</button>
+                    <div class="panel-footer__section">
+                        <div class="panel-footer__header">
+                            <span class="panel-footer__title">Visibility</span>
+                        </div>
+                        <div class="visibility-grid" role="group" aria-label="Shape visibility">
+                            <label class="switch">
+                                <input class="switch__input" type="checkbox" id="star-toggle" checked />
+                                <span class="switch__track" aria-hidden="true"
+                                    ><span class="switch__thumb"></span
+                                ></span>
+                                <span class="switch__label">Star</span>
+                            </label>
+                            <label class="switch">
+                                <input class="switch__input" type="checkbox" id="line-toggle" checked />
+                                <span class="switch__track" aria-hidden="true"
+                                    ><span class="switch__thumb"></span
+                                ></span>
+                                <span class="switch__label">Line</span>
+                            </label>
+                            <label class="switch">
+                                <input class="switch__input" type="checkbox" id="fill-toggle" checked />
+                                <span class="switch__track" aria-hidden="true"
+                                    ><span class="switch__thumb"></span
+                                ></span>
+                                <span class="switch__label">Fill color</span>
+                            </label>
+                            <label class="switch">
+                                <input class="switch__input" type="checkbox" id="center-ray-toggle" />
+                                <span class="switch__track" aria-hidden="true"
+                                    ><span class="switch__thumb"></span
+                                ></span>
+                                <span class="switch__label">Center rays</span>
+                            </label>
+                        </div>
                     </div>
-                    <div class="visibility-grid" role="group" aria-label="Shape visibility">
-                        <label class="switch">
-                            <input class="switch__input" type="checkbox" id="star-toggle" checked />
-                            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-                            <span class="switch__label">Star</span>
-                        </label>
-                        <label class="switch">
-                            <input class="switch__input" type="checkbox" id="line-toggle" checked />
-                            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-                            <span class="switch__label">Line</span>
-                        </label>
-                        <label class="switch">
-                            <input class="switch__input" type="checkbox" id="fill-toggle" checked />
-                            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-                            <span class="switch__label">Fill color</span>
-                        </label>
-                        <label class="switch">
-                            <input class="switch__input" type="checkbox" id="center-ray-toggle" />
-                            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-                            <span class="switch__label">Center rays</span>
-                        </label>
+                    <div class="panel-footer__section">
+                        <div class="panel-footer__header">
+                            <span class="panel-footer__title">View</span>
+                            <button class="btn btn--ghost btn--small" id="reset-view-btn" type="button">
+                                Reset view
+                            </button>
+                        </div>
+                        <div class="segmented" role="group" aria-label="Camera projection">
+                            <button
+                                class="segmented__option is-active"
+                                id="projection-perspective-btn"
+                                type="button"
+                                aria-pressed="true"
+                            >
+                                Perspective
+                            </button>
+                            <button
+                                class="segmented__option"
+                                id="projection-orthographic-btn"
+                                type="button"
+                                aria-pressed="false"
+                            >
+                                Orthographic
+                            </button>
+                        </div>
                     </div>
                 </footer>
             </aside>

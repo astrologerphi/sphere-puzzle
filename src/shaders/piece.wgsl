@@ -75,7 +75,7 @@ fn shade(worldPos: vec3f, frontFacing: bool) -> vec4f {
     if (!frontFacing) {
         n = -n;
     }
-    let v = normalize(cam.eye.xyz - worldPos);
+    let v = select(normalize(cam.eye.xyz - worldPos), normalize(cam.eye.xyz), cam.projection.y > 0.5);
     let l = normalize(cam.light.xyz);
     let diffuse = 0.45 + 0.55 * max(dot(n, l), 0.0);
     let halfVec = normalize(l + v);

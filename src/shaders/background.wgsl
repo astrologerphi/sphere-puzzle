@@ -41,7 +41,7 @@ fn starLayer(dir: vec3f, scale: f32, threshold: f32) -> vec3f {
 @fragment
 fn fs(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     let ndc = fragToNdc(fragCoord.xy);
-    let dir = worldRay(ndc);
+    let dir = skyRay(ndc);
 
     // vertical gradient: indigo at the top, deep teal-black at the bottom
     let up = dir.y * 0.5 + 0.5;
