@@ -626,6 +626,6 @@ for (const shapeKey in DEFAULT_SHAPES) {
         const _theta = vertex.theta;
         const _phi = vertex.phi;
         vertex.theta = - Math.PI / 2 - _theta;
-        vertex.phi = Math.PI / 2 - _phi;
+        vertex.phi = _phi + Math.PI / 2;
     }
 }
