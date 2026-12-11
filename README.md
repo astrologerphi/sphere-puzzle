@@ -18,7 +18,7 @@ The left panel loads the shapes from `src/puzzle/shapes.ts`. Click **Reset** in 
 
 ## Saving
 
-The puzzle is saved to `localStorage` (key `sphere-puzzle:v1`) whenever it changes. Saved state includes each shape's placement and radial distance, the visibility toggles (star, line, fill color, and center rays), and the camera view (including perspective / orthographic projection). Click **Reset** in the Shapes toolbar to restore the initial placements, or clear the site data to reset everything.
+The puzzle is saved to `localStorage` (key `sphere-puzzle:v1`) whenever it changes. Saved state includes each shape's placement and radial distance, the visibility toggles (star, line, fill color, center rays, sphere, and coord axes), and the camera view (including perspective / orthographic projection). Click **Reset** in the Shapes toolbar to restore the initial placements, or clear the site data to reset everything.
 
 ## Controls
 

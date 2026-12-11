@@ -20,6 +20,8 @@ export class ShapeEditor {
     private readonly lineToggle = byId<HTMLInputElement>('line-toggle');
     private readonly fillToggle = byId<HTMLInputElement>('fill-toggle');
     private readonly rayToggle = byId<HTMLInputElement>('center-ray-toggle');
+    private readonly sphereToggle = byId<HTMLInputElement>('sphere-toggle');
+    private readonly axesToggle = byId<HTMLInputElement>('axes-toggle');
     private readonly cards = new Map<number, HTMLLIElement>();
 
     constructor(
@@ -34,6 +36,8 @@ export class ShapeEditor {
         this.lineToggle.addEventListener('change', () => this.store.setShowLines(this.lineToggle.checked));
         this.fillToggle.addEventListener('change', () => this.store.setShowFill(this.fillToggle.checked));
         this.rayToggle.addEventListener('change', () => this.store.setShowCenterRays(this.rayToggle.checked));
+        this.sphereToggle.addEventListener('change', () => this.store.setShowSphere(this.sphereToggle.checked));
+        this.axesToggle.addEventListener('change', () => this.store.setShowAxes(this.axesToggle.checked));
 
         store.subscribe(kind => this.onChange(kind));
         this.renderList();
@@ -74,6 +78,8 @@ export class ShapeEditor {
         this.lineToggle.checked = this.store.showLines;
         this.fillToggle.checked = this.store.showFill;
         this.rayToggle.checked = this.store.showCenterRays;
+        this.sphereToggle.checked = this.store.showSphere;
+        this.axesToggle.checked = this.store.showAxes;
         this.refreshMeta();
     }
 

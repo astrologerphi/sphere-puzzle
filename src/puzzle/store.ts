@@ -24,6 +24,8 @@ export class PuzzleStore {
     showLines = true;
     showFill = true;
     showCenterRays = false;
+    showSphere = true;
+    showAxes = true;
 
     subscribe(listener: Listener): () => void {
         this.listeners.add(listener);
@@ -102,13 +104,25 @@ export class PuzzleStore {
         this.emit();
     }
 
+    setShowSphere(show: boolean): void {
+        if (this.showSphere === show) return;
+        this.showSphere = show;
+        this.emit();
+    }
+
+    setShowAxes(show: boolean): void {
+        if (this.showAxes === show) return;
+        this.showAxes = show;
+        this.emit();
+    }
+
     /** Rotate every piece by the same world rotation, so a group moves as one rigid shape. */
     private rotate(pieces: readonly Piece[], rotation: Quat): void {
         for (const piece of pieces) piece.applyRotation(rotation);
         this.emit('transform');
     }
 
-    /** Move along the latitude circle (changes longitude). Positive = eastward (increasing φ). */
+    /** Move along the latitude circle (changes longitude). Positive = counter-clockwise seen from +Y. */
     moveLongitude(pieces: readonly Piece[], angle: number): void {
         if (pieces.length === 0) return;
         this.rotate(pieces, quat.fromAxisAngle(Y_AXIS, angle));

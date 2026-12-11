@@ -10,7 +10,7 @@ const RAY: RGBA = [0.78, 1.0, 0.92, 0.95];
 const AXES: { dir: Vec3; color: RGBA }[] = [
     { dir: [1, 0, 0], color: [1.0, 0.38, 0.47, 1] },
     { dir: [0, 1, 0], color: [0.46, 1.0, 0.7, 1] },
-    { dir: [0, 0, 1], color: [0.7, 0.55, 1.0, 1] },
+    { dir: [0, 0, -1], color: [0.7, 0.55, 1.0, 1] },
 ];
 const AXIS_LENGTH = 1.75;
 const TRAIL_SAMPLES = 18;
@@ -29,6 +29,7 @@ export interface SceneOptions {
     showStars: boolean;
     showLines: boolean;
     showCenterRays: boolean;
+    showAxes: boolean;
     loopHours: number;
     seconds: number;
     dpr: number;
@@ -47,26 +48,28 @@ export function buildScene(
     sprites.clear();
     const px = (n: number) => n * o.dpr;
 
-    for (const axis of AXES) {
-        const tip = vec3.scale(axis.dir, AXIS_LENGTH);
-        lines.push(vec3.scale(tip, -1), [0, 0, 0], {
-            width: px(1.4),
-            glow: px(4),
-            colorA: withAlpha(axis.color, 0.08),
-            colorB: withAlpha(axis.color, 0.45),
-            glowStrength: 0.6,
-        });
-        lines.push([0, 0, 0], tip, {
-            width: px(1.8),
-            glow: px(6),
-            colorA: withAlpha(axis.color, 0.55),
-            colorB: axis.color,
-            endCap: true,
-            glowStrength: 0.9,
-        });
-        sprites.push(tip, px(9), axis.color, SpriteKind.Dot, 0, 1.4);
+    if (o.showAxes) {
+        for (const axis of AXES) {
+            const tip = vec3.scale(axis.dir, AXIS_LENGTH);
+            lines.push(vec3.scale(tip, -1), [0, 0, 0], {
+                width: px(1.4),
+                glow: px(4),
+                colorA: withAlpha(axis.color, 0.08),
+                colorB: withAlpha(axis.color, 0.45),
+                glowStrength: 0.6,
+            });
+            lines.push([0, 0, 0], tip, {
+                width: px(1.8),
+                glow: px(6),
+                colorA: withAlpha(axis.color, 0.55),
+                colorB: axis.color,
+                endCap: true,
+                glowStrength: 0.9,
+            });
+            sprites.push(tip, px(9), axis.color, SpriteKind.Dot, 0, 1.4);
+        }
+        sprites.push([0, 0, 0], px(8), [0.9, 0.95, 1, 1], SpriteKind.Dot, 0, 1.2);
     }
-    sprites.push([0, 0, 0], px(8), [0.9, 0.95, 1, 1], SpriteKind.Dot, 0, 1.2);
 
     for (const piece of pieces) {
         const selected = o.selectedIds.has(piece.id);

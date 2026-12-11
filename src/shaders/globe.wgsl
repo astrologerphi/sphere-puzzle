@@ -41,7 +41,7 @@ fn sphereGrid(p: vec3f, width: f32) -> Grid {
     let lat = s.x / GRID_STEP;
     let lon = s.y / GRID_STEP;
     // second azimuth with its seam on the opposite side, to avoid derivative spikes at ±π
-    let lonAlt = atan2(p.z, -p.x) / GRID_STEP;
+    let lonAlt = atan2(-p.z, -p.x) / GRID_STEP;
     let fwLat = fwidth(lat);
     let fwLon = min(fwidth(lon), fwidth(lonAlt));
 
@@ -115,7 +115,8 @@ fn fs_backdrop(@builtin(position) fragCoord: vec4f) -> FsOut {
 
     var out: FsOut;
     out.color = textureLoad(backdrop, vec2i(fragCoord.xy), 0);
-    out.depth = select(1.0, depthOf(origin + dir * h.tFar), h.hit);
+    let writeDepth = cam.projection.z > 0.5 && h.hit;
+    out.depth = select(1.0, depthOf(origin + dir * h.tFar), writeDepth);
     return out;
 }
 

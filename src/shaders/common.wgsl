@@ -10,7 +10,7 @@ struct Camera {
     viewport: vec4f,
     // xyz: world-space key light direction (towards light)
     light: vec4f,
-    // x: tan(fovY / 2) for sky rays, y: 1.0 when orthographic (0.0 when perspective)
+    // x: tan(fovY / 2) for sky rays, y: 1.0 when orthographic (0.0 when perspective), z: 1.0 when base sphere is visible
     projection: vec4f,
 };
 
@@ -100,5 +100,5 @@ fn fbm(p: vec3f) -> f32 {
 
 // Polar angle (from +Y) and azimuth, matching sphericalToCartesian() in math.ts.
 fn toSpherical(p: vec3f) -> vec2f {
-    return vec2f(acos(clamp(p.y, -1.0, 1.0)), atan2(-p.z, p.x));
+    return vec2f(acos(clamp(p.y, -1.0, 1.0)), atan2(p.z, p.x));
 }

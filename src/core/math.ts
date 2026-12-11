@@ -101,16 +101,16 @@ export const angleBetween = (a: Vec3, b: Vec3): number => Math.acos(clamp(vec3.d
 
 /**
  * (theta = polar angle measured from +Y, phi = azimuth) to a cartesian unit vector.
- * Increasing phi rotates counter-clockwise when viewed from +Y.
+ * Increasing phi rotates clockwise when viewed from +Y.
  */
 export function sphericalToCartesian(theta: number, phi: number): Vec3 {
     const s = Math.sin(theta);
-    return [s * Math.cos(phi), Math.cos(theta), -s * Math.sin(phi)];
+    return [s * Math.cos(phi), Math.cos(theta), s * Math.sin(phi)];
 }
 
 export function cartesianToSpherical(v: Vec3): { theta: number; phi: number } {
     const n = vec3.normalize(v);
-    return { theta: Math.acos(clamp(n[1], -1, 1)), phi: Math.atan2(-n[2], n[0]) };
+    return { theta: Math.acos(clamp(n[1], -1, 1)), phi: Math.atan2(n[2], n[0]) };
 }
 
 /** Column-major 4x4 matrices targeting WebGPU clip space (z in [0, 1]). */

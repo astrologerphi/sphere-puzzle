@@ -21,6 +21,8 @@ interface SavedState {
     showLines?: boolean;
     showFill?: boolean;
     showCenterRays: boolean;
+    showSphere?: boolean;
+    showAxes?: boolean;
     camera?: CameraView;
 }
 
@@ -66,6 +68,8 @@ export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void 
         if (typeof saved.showLines === 'boolean') store.setShowLines(saved.showLines);
         if (typeof saved.showFill === 'boolean') store.setShowFill(saved.showFill);
         if (saved.showCenterRays === true) store.setShowCenterRays(true);
+        if (typeof saved.showSphere === 'boolean') store.setShowSphere(saved.showSphere);
+        if (typeof saved.showAxes === 'boolean') store.setShowAxes(saved.showAxes);
         const view = parseCamera(saved.camera);
         if (view) camera.restoreView(view);
     }
@@ -84,6 +88,8 @@ export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void 
             showLines: store.showLines,
             showFill: store.showFill,
             showCenterRays: store.showCenterRays,
+            showSphere: store.showSphere,
+            showAxes: store.showAxes,
             camera: camera.viewState,
         };
         const text = JSON.stringify(state);

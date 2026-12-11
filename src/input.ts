@@ -174,7 +174,7 @@ export class InputController {
         const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
         const { origin, dir } = this.camera.ray(ndcX, ndcY);
 
-        const wall = intersectSphere(origin, dir, 1);
+        const wall = this.store.showSphere ? intersectSphere(origin, dir, 1) : null;
         const limit = wall ? wall[1] : Infinity;
 
         let best: Piece | null = null;

@@ -41,6 +41,7 @@ export interface FrameState {
     pieces: readonly Piece[];
     selectedIds: ReadonlySet<number>;
     showFill: boolean;
+    showSphere: boolean;
     lines: LineBatch;
     curves: CurveBatch;
     sprites: SpriteBatch;
@@ -419,7 +420,10 @@ export class Renderer {
         c.set([...camera.eye, frame.seconds], 48);
         c.set([this.canvas.width, this.canvas.height, window.devicePixelRatio || 1, frame.loopHours], 52);
         c.set([...frame.light, 0], 56);
-        c.set([Math.tan(camera.fovY / 2), camera.projectionMode === 'orthographic' ? 1 : 0, 0, 0], 60);
+        c.set(
+            [Math.tan(camera.fovY / 2), camera.projectionMode === 'orthographic' ? 1 : 0, frame.showSphere ? 1 : 0, 0],
+            60
+        );
         queue.writeBuffer(this.cameraBuffer, 0, c);
 
         if (frame.showFill) {
@@ -456,8 +460,10 @@ export class Renderer {
             backdropPass.setBindGroup(0, this.cameraBindGroup);
             backdropPass.setPipeline(this.pipelines.background);
             backdropPass.draw(3);
-            backdropPass.setPipeline(this.pipelines.globeBack);
-            backdropPass.draw(3);
+            if (frame.showSphere) {
+                backdropPass.setPipeline(this.pipelines.globeBack);
+                backdropPass.draw(3);
+            }
             backdropPass.end();
             this.backdropCamera.set(c);
             this.backdropValid = true;
@@ -502,8 +508,10 @@ export class Renderer {
             }
         }
 
-        pass.setPipeline(this.pipelines.globeFront);
-        pass.draw(3);
+        if (frame.showSphere) {
+            pass.setPipeline(this.pipelines.globeFront);
+            pass.draw(3);
+        }
 
         if (frame.lines.count > 0 && this.lineBuffer) {
             pass.setPipeline(this.pipelines.line);
