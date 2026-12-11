@@ -38,10 +38,6 @@
                         >
                             Reset
                         </button>
-                        <button class="btn btn--primary" id="add-shape-btn" type="button">
-                            <span class="btn__icon" aria-hidden="true">+</span>
-                            Add
-                        </button>
                     </div>
                 </div>
 
@@ -52,12 +48,6 @@
                     aria-label="Shape list"
                     aria-multiselectable="true"
                 ></ul>
-
-                <div class="empty-state" id="empty-state" hidden>
-                    <div class="empty-state__glyph" aria-hidden="true"></div>
-                    <p class="empty-state__title">The sky is empty</p>
-                    <p class="empty-state__text">Add a shape to place a new piece on the sphere.</p>
-                </div>
 
                 <footer class="panel-footer">
                     <div class="panel-footer__section">
@@ -262,57 +252,6 @@
                 </td>
             </tr>
         </template>
-
-        <dialog class="dialog" id="add-dialog" aria-labelledby="add-dialog-title">
-            <form class="dialog__form" id="add-form" method="dialog" novalidate>
-                <header class="dialog__header">
-                    <h2 class="dialog__title" id="add-dialog-title">Add a shape</h2>
-                    <p class="dialog__subtitle">Describe a new piece as JSON — vertices keyed by their time.</p>
-                </header>
-
-                <label class="field">
-                    <span class="field__label">Name</span>
-                    <input
-                        class="field__input"
-                        id="shape-name-input"
-                        type="text"
-                        autocomplete="off"
-                        spellcheck="false"
-                    />
-                </label>
-
-                <label class="field">
-                    <span class="field__label">Shape JSON</span>
-                    <textarea
-                        class="field__input field__input--code"
-                        id="shape-json-input"
-                        rows="12"
-                        spellcheck="false"
-                        placeholder='{ "r": 1, "0": { "theta": 0.5, "phi": 0 }, "12": { "theta": 0.9, "phi": 1.2 } }'
-                    ></textarea>
-                </label>
-
-                <ul class="rules">
-                    <li><span class="rules__key">r</span> radial distance, clamped to 0.5 – 2 (defaults to 1)</li>
-                    <li>
-                        <span class="rules__key">time</span> keys between 0 and 24 — a <b>0</b> and a <b>12</b> are
-                        required
-                    </li>
-                    <li><span class="rules__key">θ φ</span> polar and azimuthal angles in radians</li>
-                </ul>
-
-                <p class="dialog__error" id="add-error" role="alert" hidden></p>
-
-                <footer class="dialog__actions">
-                    <button class="btn btn--ghost btn--small" id="insert-example-btn" type="button">
-                        Insert example
-                    </button>
-                    <span class="dialog__spacer"></span>
-                    <button class="btn btn--ghost" id="add-cancel-btn" type="button">Cancel</button>
-                    <button class="btn btn--primary" id="add-ok-btn" type="submit">OK</button>
-                </footer>
-            </form>
-        </dialog>
 
         <script type="module" src="./main.js"></script>
     </body>

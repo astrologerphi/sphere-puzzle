@@ -1,20 +1,8 @@
 import { DEG } from '../core/math.js';
 import { DAY_LENGTH, type Piece } from './piece.js';
-import type { Shape } from './shapes.js';
 import type { ChangeKind, PuzzleStore } from './store.js';
-import { parseShapeJson } from './validate.js';
 
 export type Notify = (message: string, tone?: 'info' | 'warn' | 'error') => void;
-
-const EXAMPLE_SHAPE: Shape = {
-    r: 1.3,
-    0: { theta: 0.6, phi: 0.2 },
-    3: { theta: 0.95, phi: 0.55 },
-    6: { theta: 1.25, phi: 0.25 },
-    9: { theta: 1.1, phi: -0.25 },
-    12: { theta: 0.8, phi: -0.35 },
-    18: { theta: 0.55, phi: -0.15 },
-};
 
 export function byId<T extends HTMLElement>(id: string): T {
     const el = document.getElementById(id);
@@ -22,18 +10,12 @@ export function byId<T extends HTMLElement>(id: string): T {
     return el as T;
 }
 
-/** The left panel: shape list, selection, removal and the "Add shape" dialog. */
+/** The left panel: shape list, selection, reset and visibility toggles. */
 export class ShapeEditor {
     private readonly list = byId<HTMLUListElement>('shape-list');
     private readonly template = byId<HTMLTemplateElement>('shape-item-template');
     private readonly rowTemplate = byId<HTMLTemplateElement>('vertex-row-template');
-    private readonly emptyState = byId<HTMLElement>('empty-state');
     private readonly count = byId<HTMLElement>('shape-count');
-    private readonly dialog = byId<HTMLDialogElement>('add-dialog');
-    private readonly form = byId<HTMLFormElement>('add-form');
-    private readonly nameInput = byId<HTMLInputElement>('shape-name-input');
-    private readonly jsonInput = byId<HTMLTextAreaElement>('shape-json-input');
-    private readonly error = byId<HTMLElement>('add-error');
     private readonly starToggle = byId<HTMLInputElement>('star-toggle');
     private readonly lineToggle = byId<HTMLInputElement>('line-toggle');
     private readonly fillToggle = byId<HTMLInputElement>('fill-toggle');
@@ -48,24 +30,6 @@ export class ShapeEditor {
             this.store.reset();
             this.notify('Reset shapes to initial state');
         });
-        byId('add-shape-btn').addEventListener('click', () => this.openDialog());
-        byId('add-cancel-btn').addEventListener('click', () => this.dialog.close());
-        byId('insert-example-btn').addEventListener('click', () => {
-            this.jsonInput.value = JSON.stringify(EXAMPLE_SHAPE, null, 4);
-            this.clearError();
-            this.jsonInput.focus();
-        });
-        this.form.addEventListener('submit', event => {
-            event.preventDefault();
-            this.submit();
-        });
-        this.jsonInput.addEventListener('input', () => this.clearError());
-        this.jsonInput.addEventListener('keydown', event => {
-            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-                event.preventDefault();
-                this.submit();
-            }
-        });
         this.starToggle.addEventListener('change', () => this.store.setShowStars(this.starToggle.checked));
         this.lineToggle.addEventListener('change', () => this.store.setShowLines(this.lineToggle.checked));
         this.fillToggle.addEventListener('change', () => this.store.setShowFill(this.fillToggle.checked));
@@ -73,10 +37,6 @@ export class ShapeEditor {
 
         store.subscribe(kind => this.onChange(kind));
         this.renderList();
-    }
-
-    get isDialogOpen(): boolean {
-        return this.dialog.open;
     }
 
     private onChange(kind: ChangeKind): void {
@@ -110,7 +70,6 @@ export class ShapeEditor {
         });
 
         this.count.textContent = String(pieces.length);
-        this.emptyState.hidden = pieces.length > 0;
         this.starToggle.checked = this.store.showStars;
         this.lineToggle.checked = this.store.showLines;
         this.fillToggle.checked = this.store.showFill;
@@ -189,63 +148,6 @@ export class ShapeEditor {
             field('phi-rad').textContent = formatRadians(vertex.phi);
             body.append(row);
         });
-    }
-
-    /** Remove pieces, letting their cards play the leave animation first. */
-    remove(pieces: readonly Piece[]): void {
-        const leaving = pieces.filter(piece => {
-            const card = this.cards.get(piece.id);
-            return card !== undefined && !card.classList.contains('is-leaving');
-        });
-        if (leaving.length === 0) return;
-        let pending = leaving.length;
-        let finished = false;
-        const done = () => {
-            if (finished) return;
-            finished = true;
-            this.store.remove(leaving.map(piece => piece.id));
-            this.notify(leaving.length === 1 ? `Removed ${leaving[0]!.name}` : `Removed ${leaving.length} shapes`);
-        };
-        for (const piece of leaving) {
-            const card = this.cards.get(piece.id)!;
-            card.classList.add('is-leaving');
-            const onEnd = (event: AnimationEvent) => {
-                if (event.target !== card) return;
-                card.removeEventListener('animationend', onEnd);
-                if (--pending === 0) done();
-            };
-            card.addEventListener('animationend', onEnd);
-        }
-        // fallback when animations are disabled (prefers-reduced-motion)
-        window.setTimeout(done, 450);
-    }
-
-    private openDialog(): void {
-        this.nameInput.value = this.store.uniqueName(`shape${this.store.pieces.length + 1}`);
-        this.jsonInput.value = '';
-        this.clearError();
-        this.dialog.showModal();
-        this.jsonInput.focus();
-    }
-
-    private clearError(): void {
-        this.error.hidden = true;
-        this.error.textContent = '';
-    }
-
-    private submit(): void {
-        const result = parseShapeJson(this.jsonInput.value);
-        if (!result.ok) {
-            this.error.textContent = result.error;
-            this.error.hidden = false;
-            this.jsonInput.focus();
-            return;
-        }
-        const piece = this.store.add(this.nameInput.value, result.shape);
-        this.store.select(piece.id);
-        this.dialog.close();
-        const notes = result.notes.length > 0 ? ` — ${result.notes.join(' ')}` : '';
-        this.notify(`Added ${piece.name}${notes}`, result.notes.length > 0 ? 'warn' : 'info');
     }
 }
 

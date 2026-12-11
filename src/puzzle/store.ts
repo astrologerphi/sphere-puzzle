@@ -1,10 +1,13 @@
 import { DEG, clamp, quat, vec3, type Quat, type Vec3 } from '../core/math.js';
-import { Piece, groupCenter } from './piece.js';
+import { MAX_R, MIN_R, Piece, groupCenter } from './piece.js';
 import { DEFAULT_SHAPES, type Shape } from './shapes.js';
-import { MAX_R, MIN_R } from './validate.js';
 
-/** 'structure': pieces added/removed, selection or options changed. 'transform': a piece moved. */
+/** 'structure': pieces reset, selection or options changed. 'transform': a piece moved. */
 export type ChangeKind = 'structure' | 'transform';
+export interface Placement {
+    orientation: Quat;
+    r: number;
+}
 type Listener = (kind: ChangeKind) => void;
 
 const MIN_POLAR = 0.5 * DEG;
@@ -40,43 +43,18 @@ export class PuzzleStore {
         return this.selectedIds.has(id);
     }
 
-    uniqueName(base: string): string {
-        const trimmed = base.trim() || `shape${this.pieces.length + 1}`;
-        const names = new Set(this.pieces.map(p => p.name));
-        if (!names.has(trimmed)) return trimmed;
-        let i = 2;
-        while (names.has(`${trimmed}-${i}`)) i++;
-        return `${trimmed}-${i}`;
-    }
-
-    /** Add a piece; `placement` restores a saved orientation and radial distance without animating. */
-    add(name: string, shape: Shape, placement?: { orientation: Quat; r: number }): Piece {
-        const piece = new Piece(this.nextId++, this.uniqueName(name), shape);
-        if (placement) {
-            piece.orientation = piece.targetOrientation = quat.normalize(placement.orientation);
-            piece.r = piece.targetR = clamp(placement.r, MIN_R, MAX_R);
-        }
-        this.pieces.push(piece);
-        this.emit();
-        return piece;
-    }
-
-    remove(ids: Iterable<number>): void {
-        const doomed = new Set(ids);
-        const before = this.pieces.length;
-        for (let i = this.pieces.length - 1; i >= 0; i--) {
-            if (doomed.has(this.pieces[i]!.id)) this.pieces.splice(i, 1);
-        }
-        for (const id of doomed) this.selectedIds.delete(id);
-        if (this.pieces.length !== before) this.emit();
-    }
-
-    /** Replace all pieces with the given shapes at their initial orientation and radius, clearing selection. */
-    reset(shapes: Record<string, Shape> = DEFAULT_SHAPES): void {
+    /** Replace all pieces with the given shapes (restoring saved placements when provided), clearing selection. */
+    reset(shapes: Record<string, Shape> = DEFAULT_SHAPES, placements?: ReadonlyMap<string, Placement>): void {
         this.pieces.length = 0;
         this.selectedIds.clear();
         for (const [name, shape] of Object.entries(shapes)) {
-            this.pieces.push(new Piece(this.nextId++, this.uniqueName(name), shape));
+            const piece = new Piece(this.nextId++, name, shape);
+            const placement = placements?.get(name);
+            if (placement) {
+                piece.orientation = piece.targetOrientation = quat.normalize(placement.orientation);
+                piece.r = piece.targetR = clamp(placement.r, MIN_R, MAX_R);
+            }
+            this.pieces.push(piece);
         }
         this.emit();
     }

@@ -1,8 +1,7 @@
 import type { Quat } from '../core/math.js';
 import type { CameraView, OrbitCamera, ProjectionMode } from '../render/camera.js';
 import { DEFAULT_SHAPES } from './shapes.js';
-import type { PuzzleStore } from './store.js';
-import { parseShapeJson } from './validate.js';
+import type { Placement, PuzzleStore } from './store.js';
 
 const STORAGE_KEY = 'sphere-puzzle:v1';
 const VERSION = 1;
@@ -11,7 +10,6 @@ const CAMERA_POLL_MS = 1000;
 
 interface SavedPiece {
     name: string;
-    shape: unknown;
     orientation: Quat;
     r: number;
 }
@@ -54,18 +52,15 @@ function parseCamera(value: unknown): CameraView | null {
  */
 export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void {
     const saved = readStorage();
-    let restored = false;
+    const placements = new Map<string, Placement>();
 
     if (isRecord(saved) && saved.version === VERSION && Array.isArray(saved.pieces)) {
-        restored = true;
         for (const entry of saved.pieces as unknown[]) {
             if (!isRecord(entry) || typeof entry.name !== 'string') continue;
-            // saved shapes go through the same checks as user input, so corrupt entries are skipped
-            const result = parseShapeJson(JSON.stringify(entry.shape ?? null));
             const { orientation, r } = entry;
-            if (!result.ok || !Array.isArray(orientation) || orientation.length !== 4) continue;
+            if (!Array.isArray(orientation) || orientation.length !== 4) continue;
             if (!orientation.every(isFiniteNumber) || !isFiniteNumber(r)) continue;
-            store.add(entry.name, result.shape, { orientation: orientation as Quat, r });
+            placements.set(entry.name, { orientation: orientation as Quat, r });
         }
         if (typeof saved.showStars === 'boolean') store.setShowStars(saved.showStars);
         if (typeof saved.showLines === 'boolean') store.setShowLines(saved.showLines);
@@ -74,7 +69,7 @@ export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void 
         const view = parseCamera(saved.camera);
         if (view) camera.restoreView(view);
     }
-    if (!restored) store.reset(DEFAULT_SHAPES);
+    store.reset(DEFAULT_SHAPES, placements);
 
     let lastWritten = '';
     const save = () => {
@@ -82,7 +77,6 @@ export function setupPersistence(store: PuzzleStore, camera: OrbitCamera): void 
             version: VERSION,
             pieces: store.pieces.map(piece => ({
                 name: piece.name,
-                shape: piece.shape,
                 orientation: piece.targetOrientation,
                 r: piece.targetR,
             })),

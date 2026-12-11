@@ -13,6 +13,8 @@ import type { Shape } from './shapes.js';
 
 /** Hours in a full loop; [0, 12) is day time, [12, 24) is night time. */
 export const DAY_LENGTH = 24;
+export const MIN_R = 0.5;
+export const MAX_R = 2;
 const ARC_STEP = 2 * DEG;
 const CAP_MARGIN = 4 * DEG;
 

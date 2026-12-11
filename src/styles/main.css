@@ -252,21 +252,6 @@ textarea {
     transform: scale(0.96);
 }
 
-.btn--primary {
-    color: #03140c;
-    background: linear-gradient(135deg, #8dffcf, var(--jade) 45%, #2bc98a);
-    box-shadow:
-        0 0 0 1px rgba(94, 242, 176, 0.5),
-        0 6px 22px -6px rgba(94, 242, 176, 0.6);
-}
-
-.btn--primary:hover {
-    box-shadow:
-        0 0 0 1px rgba(141, 255, 207, 0.8),
-        0 8px 30px -4px rgba(94, 242, 176, 0.75);
-    transform: translateY(-1px);
-}
-
 .btn--ghost {
     color: var(--text-dim);
     border-color: var(--line-strong);
@@ -283,13 +268,6 @@ textarea {
     height: 30px;
     padding: 0 13px;
     font-size: 12px;
-}
-
-.btn__icon {
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 1;
-    margin-top: -2px;
 }
 
 /* shape list ------------------------------------------------------------- */
@@ -355,23 +333,10 @@ textarea {
     box-shadow: 0 0 12px var(--jade);
 }
 
-.shape-card.is-leaving {
-    pointer-events: none;
-    animation: card-leave 0.38s var(--ease-out) forwards;
-}
-
 @keyframes card-enter {
     from {
         opacity: 0;
         transform: translateY(10px) scale(0.98);
-    }
-}
-
-@keyframes card-leave {
-    to {
-        opacity: 0;
-        transform: translateX(-24px) scale(0.96);
-        filter: blur(3px);
     }
 }
 
@@ -608,52 +573,6 @@ textarea {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-}
-
-/* empty state ------------------------------------------------------------ */
-
-.empty-state {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 30px;
-    text-align: center;
-}
-
-.empty-state:not([hidden]) + .panel-footer {
-    margin-top: 0;
-}
-
-.empty-state__glyph {
-    width: 70px;
-    height: 70px;
-    margin-bottom: 18px;
-    border-radius: 50%;
-    border: 1px dashed var(--line-strong);
-    background: radial-gradient(circle, rgba(94, 242, 176, 0.08), transparent 70%);
-    animation: breathe 4s ease-in-out infinite;
-}
-
-@keyframes breathe {
-    50% {
-        transform: scale(1.06);
-        border-color: rgba(94, 242, 176, 0.35);
-    }
-}
-
-.empty-state__title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.empty-state__text {
-    margin: 6px 0 0;
-    max-width: 220px;
-    color: var(--text-dim);
-    font-size: 13px;
 }
 
 /* footer ----------------------------------------------------------------- */
@@ -1209,177 +1128,6 @@ kbd {
     font-size: 11.5px;
     color: var(--coral);
     word-break: break-word;
-}
-
-/* ==========================================================================
-   Add dialog
-   ========================================================================== */
-
-.dialog {
-    width: min(560px, calc(100vw - 32px));
-    max-height: calc(100vh - 48px);
-    padding: 0;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-l);
-    background:
-        radial-gradient(100% 50% at 0% 0%, rgba(94, 242, 176, 0.08), transparent 60%),
-        linear-gradient(180deg, #111829, #0a0f1b);
-    color: var(--text);
-    box-shadow:
-        0 40px 100px -20px rgba(0, 0, 0, 0.9),
-        0 0 0 1px rgba(0, 0, 0, 0.4);
-}
-
-.dialog[open] {
-    animation: dialog-in 0.4s var(--ease-out);
-}
-
-.dialog::backdrop {
-    background: rgba(2, 4, 10, 0.6);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-}
-
-@keyframes dialog-in {
-    from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.98);
-    }
-}
-
-.dialog__form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 26px 28px 22px;
-}
-
-.dialog__header {
-    margin-bottom: 2px;
-}
-
-.dialog__title {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.2;
-}
-
-.dialog__subtitle {
-    margin: 6px 0 0;
-    color: var(--text-dim);
-    font-size: 13px;
-}
-
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.field__label {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-}
-
-.field__input {
-    width: 100%;
-    padding: 10px 13px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-s);
-    background: rgba(4, 6, 12, 0.7);
-    font-size: 14px;
-    transition:
-        border-color 0.2s,
-        box-shadow 0.2s;
-}
-
-.field__input:focus {
-    outline: none;
-    border-color: rgba(94, 242, 176, 0.6);
-    box-shadow: 0 0 0 3px rgba(94, 242, 176, 0.14);
-}
-
-.field__input--code {
-    min-height: 200px;
-    resize: vertical;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    line-height: 1.6;
-    tab-size: 4;
-    color: #c9f7e2;
-}
-
-.field__input::placeholder {
-    color: var(--text-faint);
-}
-
-.rules {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin: 0;
-    padding: 12px 14px;
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius-s);
-    list-style: none;
-    color: var(--text-dim);
-    font-size: 12.5px;
-}
-
-.rules b {
-    color: var(--gold);
-    font-family: var(--font-mono);
-    font-weight: 500;
-}
-
-.rules__key {
-    display: inline-block;
-    min-width: 46px;
-    color: var(--jade);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-}
-
-.dialog__error {
-    margin: 0;
-    padding: 10px 13px;
-    border: 1px solid rgba(255, 97, 120, 0.4);
-    border-radius: var(--radius-s);
-    background: rgba(255, 97, 120, 0.08);
-    color: #ffc3cc;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    animation: shake 0.4s var(--ease-out);
-}
-
-@keyframes shake {
-    20%,
-    60% {
-        transform: translateX(-4px);
-    }
-    40%,
-    80% {
-        transform: translateX(4px);
-    }
-}
-
-.dialog__actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 4px;
-}
-
-.dialog__spacer {
-    flex: 1;
-}
-
-.dialog__actions .btn--primary {
-    min-width: 88px;
 }
 
 /* ==========================================================================

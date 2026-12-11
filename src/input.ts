@@ -1,5 +1,4 @@
 import { DEG, vec3, type Vec3 } from './core/math.js';
-import type { ShapeEditor } from './puzzle/editor.js';
 import { groupCenter, type Piece } from './puzzle/piece.js';
 import type { PuzzleStore } from './puzzle/store.js';
 import type { OrbitCamera } from './render/camera.js';
@@ -35,8 +34,7 @@ export class InputController {
     constructor(
         private readonly canvas: HTMLCanvasElement,
         private readonly camera: OrbitCamera,
-        private readonly store: PuzzleStore,
-        private readonly editor: ShapeEditor
+        private readonly store: PuzzleStore
     ) {
         canvas.addEventListener('pointerdown', e => this.onPointerDown(e));
         canvas.addEventListener('pointermove', e => this.onPointerMove(e));
@@ -76,16 +74,12 @@ export class InputController {
     }
 
     private onKeyDown(event: KeyboardEvent): void {
-        if (this.editor.isDialogOpen || this.isTypingTarget(event.target)) return;
+        if (this.isTypingTarget(event.target)) return;
         const pieces = this.store.selection;
         if (pieces.length === 0) return;
 
         if (event.key === 'Escape') {
             this.store.select(null);
-            return;
-        }
-        if (event.key === 'Delete') {
-            this.editor.remove(pieces);
             return;
         }
         if (!ARROWS.has(event.key)) return;

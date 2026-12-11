@@ -1,12 +1,11 @@
 import { DEG, cartesianToSpherical } from './core/math.js';
 import { InputController } from './input.js';
 import { ShapeEditor, byId, type Notify } from './puzzle/editor.js';
-import { DAY_LENGTH, groupCenter } from './puzzle/piece.js';
+import { DAY_LENGTH, MAX_R, MIN_R, groupCenter } from './puzzle/piece.js';
 import { setupPersistence } from './puzzle/persistence.js';
 
 import { LOOP_DURATION } from './puzzle/shapes.js';
 import { PuzzleStore } from './puzzle/store.js';
-import { MAX_R, MIN_R } from './puzzle/validate.js';
 import { CurveBatch, LineBatch, SpriteBatch } from './render/batches.js';
 import { OrbitCamera } from './render/camera.js';
 import { Renderer } from './render/renderer.js';
@@ -112,9 +111,9 @@ async function main(): Promise<void> {
     setupPersistence(store, camera);
 
     const notify = createToast();
-    const editor = new ShapeEditor(store, notify);
+    new ShapeEditor(store, notify);
     const canvas = byId<HTMLCanvasElement>('scene-canvas');
-    const input = new InputController(canvas, camera, store, editor);
+    const input = new InputController(canvas, camera, store);
     bindHud(store);
     bindProjectionControls(camera);
     const updateClock = createClock();
